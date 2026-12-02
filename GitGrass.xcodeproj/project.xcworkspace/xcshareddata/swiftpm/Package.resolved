@@ -1,6 +1,15 @@
 {
-  "originHash" : "60ac0b83c137ce17d23895d796f2550831a02566e83b7937f00071a40b6fb7fb",
+  "originHash" : "33f90f31953a577029b88904951f45b316166485e1eb683d3f40128558bd7768",
   "pins" : [
+    {
+      "identity" : "allocatedunfairlock",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Kyome22/AllocatedUnfairLock.git",
+      "state" : {
+        "revision" : "bf1fa2b1b6a449fd1f8adf2d846feb5fab7734ca",
+        "version" : "1.0.0"
+      }
+    },
     {
       "identity" : "keychainaccess",
       "kind" : "remoteSourceControl",
@@ -20,12 +29,30 @@
       }
     },
     {
+      "identity" : "swift-async-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-async-algorithms.git",
+      "state" : {
+        "revision" : "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+        "version" : "1.1.7"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
+      }
+    },
+    {
       "identity" : "swift-log",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-log.git",
       "state" : {
-        "revision" : "bbd81b6725ae874c69e9b8c8804d462356b55523",
-        "version" : "1.10.1"
+        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
+        "version" : "1.17.2"
       }
     }
   ],

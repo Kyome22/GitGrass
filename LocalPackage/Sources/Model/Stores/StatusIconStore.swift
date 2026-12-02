@@ -66,14 +66,17 @@ public final class StatusIconStore: Composable {
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
+            if let latestImageProperties = appStateClient.withLock(\.imageProperties.latestValue) {
+                imageProperties = latestImageProperties
+            }
             task?.cancel()
             task = Task { [weak self, appStateClient, distributedNotificationClient] in
                 await withTaskGroup(of: Void.self) { group in
                     group.addTask { @MainActor @Sendable in
-                        let values = appStateClient.withLock(\.imagePropertiesSubject.values)
-                        for await value in values {
+                        let stream = appStateClient.withLock(\.imageProperties.stream)
+                        for await value in stream {
                             self?.imageProperties = value
                         }
                     }
@@ -87,10 +90,15 @@ public final class StatusIconStore: Composable {
                 }
             }
             await contributionService.fetchContributions()
+
+        case .viewDisappeared:
+            task?.cancel()
+            task = nil
         }
     }
 
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
+        case viewDisappeared
     }
 }

@@ -42,7 +42,7 @@ public final class MenuStore: Composable {
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
 
         case .settingsLinkTapped:
@@ -70,7 +70,7 @@ public final class MenuStore: Composable {
     }
 
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
         case settingsLinkTapped
         case aboutButtonTapped(AttributedString)
         case licensesButtonTapped(OpenWindowActionWrapper)

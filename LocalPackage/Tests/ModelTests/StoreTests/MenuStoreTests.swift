@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import AppKit
-import os
 import Testing
 
 @testable import DataSource
@@ -8,7 +8,7 @@ import Testing
 struct MenuStoreTests {
     @MainActor @Test
     func settingsLinkTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.activate = { value in
@@ -22,7 +22,7 @@ struct MenuStoreTests {
 
     @MainActor @Test
     func aboutButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.activate = { value in
@@ -42,7 +42,7 @@ struct MenuStoreTests {
 
     @MainActor @Test
     func licensesButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.activate = { value in
@@ -61,7 +61,7 @@ struct MenuStoreTests {
 
     @MainActor @Test
     func quitButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
                 $0.terminate = { _ in
@@ -75,7 +75,7 @@ struct MenuStoreTests {
 
     @MainActor @Test
     func debugSleepButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsWorkspaceClient: testDependency(of: NSWorkspaceClient.self) {
                 $0.post = { notification, _ in
@@ -89,7 +89,7 @@ struct MenuStoreTests {
 
     @MainActor @Test
     func debugWakeUpButtonTapped() async {
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsWorkspaceClient: testDependency(of: NSWorkspaceClient.self) {
                 $0.post = { notification, _ in

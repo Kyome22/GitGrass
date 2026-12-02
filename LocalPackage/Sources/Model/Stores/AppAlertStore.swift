@@ -58,8 +58,8 @@ public final class AppAlertStore: Composable {
 
     private func bind() {
         task = Task { [weak self, appStateClient] in
-            let values = appStateClient.withLock(\.errorSubject.values)
-            for await value in values {
+            let stream = appStateClient.withLock(\.errors.stream)
+            for await value in stream {
                 await self?.send(.errorReceived(value))
             }
         }

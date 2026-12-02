@@ -34,15 +34,15 @@ struct ContributionService {
         userDefaultsRepository = .init(appDependencies.userDefaultsClient)
     }
 
-    func initializeSubject() {
-        appStateClient.send(\.cycleSubject, input: userDefaultsRepository.cycle)
+    func initializeStreams() {
+        appStateClient.send(\.cycles, userDefaultsRepository.cycle)
         let imageProperties = ImageProperties(
             dayData: DayData.emptyYear,
             color: userDefaultsRepository.color,
             style: userDefaultsRepository.style,
             period: userDefaultsRepository.period
         )
-        appStateClient.send(\.imagePropertiesSubject, input: imageProperties)
+        appStateClient.send(\.imageProperties, imageProperties)
     }
 
     func stopPolling() {
@@ -67,16 +67,16 @@ struct ContributionService {
     }
 
     func updateCycle() {
-        appStateClient.send(\.cycleSubject, input: userDefaultsRepository.cycle)
+        appStateClient.send(\.cycles, userDefaultsRepository.cycle)
     }
 
     func updateImageInfo(with dayData: [[DayData]]?) {
         let _dayData = if let dayData {
             dayData
         } else {
-            appStateClient.withLock(\.imagePropertiesSubject).value.dayData
+            (appStateClient.withLock(\.imageProperties.latestValue) ?? .default).dayData
         }
-        appStateClient.send(\.imagePropertiesSubject, input: .init(
+        appStateClient.send(\.imageProperties, .init(
             dayData: _dayData,
             color: userDefaultsRepository.color,
             style: userDefaultsRepository.style,
@@ -107,7 +107,7 @@ struct ContributionService {
             let user = try await contributionRepository.fetchContributions(token: token, username: username)
             updateImageInfo(with: convert(user: user))
         } catch {
-            appStateClient.send(\.errorSubject, input: .fetchContributionsFailed(error))
+            appStateClient.send(\.errors, .fetchContributionsFailed(error))
             updateImageInfo(with: DayData.emptyYear)
         }
     }

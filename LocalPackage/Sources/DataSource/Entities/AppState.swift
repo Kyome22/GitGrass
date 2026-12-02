@@ -18,28 +18,14 @@
  limitations under the License.
 */
 
-import Combine
-
 public struct AppState: Sendable {
-    public var name: String
-    public var version: String
     public var hasAlreadyBootstrap: Bool
     public var pollingTask: Task<Void, Never>?
-    public let errorSubject = PassthroughSubject<GGError, Never>()
-    public let cycleSubject = CurrentValueSubject<GGCycle, Never>(.minutes5)
-    public let imagePropertiesSubject = CurrentValueSubject<ImageProperties, Never>(.default)
+    public var errors = AsyncStreamBundle<GGError>()
+    public var cycles = AsyncStreamBundle<GGCycle>()
+    public var imageProperties = AsyncStreamBundle<ImageProperties>()
 
-    init(
-        name: String = "",
-        version: String = "",
-        hasAlreadyBootstrap: Bool = false
-    ) {
-        self.name = name
-        self.version = version
+    init(hasAlreadyBootstrap: Bool = false) {
         self.hasAlreadyBootstrap = hasAlreadyBootstrap
     }
 }
-
-extension AsyncPublisher: @retroactive @unchecked Sendable {}
-extension CurrentValueSubject: @retroactive @unchecked Sendable where Failure == Never, Output : Sendable {}
-extension PassthroughSubject: @retroactive @unchecked Sendable where Failure == Never, Output : Sendable {}

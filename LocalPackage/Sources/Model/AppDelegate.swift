@@ -22,14 +22,10 @@ import AppKit
 import DataSource
 
 public final class AppDelegate: NSObject, NSApplicationDelegate {
-    public let appDependencies = AppDependencies.shared
+    private let appDependencies = AppDependencies.shared
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         let appStateClient = appDependencies.appStateClient
-        appStateClient.withLock {
-            $0.name = Bundle.main.bundleName
-            $0.version = Bundle.main.bundleVersion
-        }
         let nsWorkspaceClient = appDependencies.nsWorkspaceClient
         let contributionService = ContributionService(appDependencies)
         let logService = LogService(appDependencies)
@@ -48,15 +44,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                         contributionService.startPolling()
                     }
                 }
-                group.addTask { @MainActor @Sendable in
-                    let values = appStateClient.withLock(\.cycleSubject.values)
-                    for await _ in values {
+                group.addTask {
+                    let stream = appStateClient.withLock(\.cycles.stream)
+                    for await _ in stream {
                         contributionService.startPolling()
                     }
                 }
                 group.addTask {
-                    let values = appStateClient.withLock(\.errorSubject.values)
-                    for await value in values {
+                    let stream = appStateClient.withLock(\.errors.stream)
+                    for await value in stream {
                         let event = switch value {
                         case let .fetchContributionsFailed(error):
                             CriticalEvent.fetchContributionsFailed(error)
@@ -67,7 +63,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         logService.notice(.launchApp)
-        contributionService.initializeSubject()
+        contributionService.initializeStreams()
         contributionService.startPolling()
     }
 }

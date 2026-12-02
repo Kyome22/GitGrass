@@ -27,16 +27,20 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-log.git", exact: "1.10.1"),
+        .package(url: "https://github.com/apple/swift-async-algorithms.git", exact: "1.1.7"),
+        .package(url: "https://github.com/apple/swift-log.git", exact: "1.17.2"),
         .package(url: "https://github.com/cybozu/LicenseList.git", exact: "2.3.0"),
+        .package(url: "https://github.com/Kyome22/AllocatedUnfairLock.git", exact: "1.0.0"),
         .package(url: "https://github.com/kishikawakatsumi/KeychainAccess.git", exact: "4.2.2"),
     ],
     targets: [
         .target(
             name: "DataSource",
             dependencies: [
-                .product(name: "Logging", package: "swift-log"),
+                .product(name: "AllocatedUnfairLock", package: "AllocatedUnfairLock"),
+                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
                 .product(name: "KeychainAccess", package: "KeychainAccess"),
+                .product(name: "Logging", package: "swift-log"),
             ],
             swiftSettings: swiftSettings
         ),
