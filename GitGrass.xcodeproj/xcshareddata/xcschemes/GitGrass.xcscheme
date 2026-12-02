@@ -54,12 +54,18 @@
             ReferencedContainer = "container:GitGrass.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <CommandLineArguments>
-         <CommandLineArgument
-            argument = "ResetUserDefaults"
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "RESET_USER_DEFAULTS"
+            value = "YES"
             isEnabled = "NO">
-         </CommandLineArgument>
-      </CommandLineArguments>
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "SHOW_ALL_DATA"
+            value = "YES"
+            isEnabled = "NO">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

@@ -22,6 +22,18 @@ import Foundation
 
 extension ProcessInfo {
     static var needsResetUserDefaults: Bool {
-        Self.processInfo.arguments.contains("ResetUserDefaults")
+#if DEBUG
+        Self.processInfo.environment["RESET_USER_DEFAULTS"] == "YES"
+#else
+        false
+#endif
+    }
+
+    static var needsShowAllData: Bool {
+#if DEBUG
+        Self.processInfo.environment["SHOW_ALL_DATA"] == "YES"
+#else
+        false
+#endif
     }
 }
