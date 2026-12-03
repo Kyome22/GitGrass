@@ -120,7 +120,15 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
+				fr,
 				ja,
+				ko,
+				ru,
+				vi,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 1CB3188428F4845F00F6E9D2;
 			productRefGroup = 1CB3188E28F4845F00F6E9D2 /* Products */;
