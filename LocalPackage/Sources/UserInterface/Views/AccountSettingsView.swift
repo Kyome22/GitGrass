@@ -34,7 +34,10 @@ struct AccountSettingsView: View {
                             Text(verbatim: store.personalAccessToken.secured)
                                 .fontDesign(.monospaced)
                                 .foregroundColor(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.head)
                                 .padding(2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .border(Color.secondary.opacity(0.5))
                             Button {
                                 Task {
