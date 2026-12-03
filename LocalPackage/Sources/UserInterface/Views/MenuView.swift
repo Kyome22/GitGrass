@@ -25,15 +25,17 @@ import SwiftUI
 
 struct MenuView: View {
     @StateObject var store: MenuStore
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack {
-            SettingsLink {
+            Button {
+                Task {
+                    await store.send(.settingsButtonTapped(.init { openSettings() }))
+                }
+            } label: {
                 Text("settings", bundle: .module)
-            }
-            .preActionButtonStyle {
-                await store.send(.settingsLinkTapped)
             }
             Divider()
             Button {

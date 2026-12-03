@@ -45,8 +45,9 @@ public final class MenuStore: Composable {
         case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
 
-        case .settingsLinkTapped:
+        case let .settingsButtonTapped(openSettings):
             nsAppClient.activate(true)
+            openSettings()
 
         case let .aboutButtonTapped(body):
             nsAppClient.activate(true)
@@ -71,7 +72,7 @@ public final class MenuStore: Composable {
 
     public enum Action: Sendable {
         case viewAppeared(String)
-        case settingsLinkTapped
+        case settingsButtonTapped(OpenSettingsActionWrapper)
         case aboutButtonTapped(AttributedString)
         case licensesButtonTapped(OpenWindowActionWrapper)
         case quitButtonTapped
