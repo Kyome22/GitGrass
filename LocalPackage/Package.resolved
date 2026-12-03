@@ -1,5 +1,5 @@
 {
-  "originHash" : "33f90f31953a577029b88904951f45b316166485e1eb683d3f40128558bd7768",
+  "originHash" : "9b11ea767eeb0be1ce66b3c5bb40801125f8212cbef35afa227644fef49719b6",
   "pins" : [
     {
       "identity" : "allocatedunfairlock",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/cybozu/LicenseList.git",
       "state" : {
-        "revision" : "6740b7c6372d26c89bae227b5e9ee9793064e816",
-        "version" : "2.3.0"
+        "revision" : "ee1e897acb2c8f3061fca4434cb702e8ddb7a72c",
+        "version" : "2.5.0"
       }
     },
     {
