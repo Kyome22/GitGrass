@@ -84,7 +84,7 @@ struct AccountSettingsStoreTests {
             dayData: [],
             color: .monochrome,
             style: .block,
-            period: .lastYear
+            period: .pastYear
         ))
     }
 
@@ -134,7 +134,7 @@ struct AccountSettingsStoreTests {
             dayData: [],
             color: .monochrome,
             style: .block,
-            period: .lastYear
+            period: .pastYear
         ))
     }
 

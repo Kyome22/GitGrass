@@ -28,12 +28,12 @@ struct StatusIcon: View {
     var body: some View {
         Group {
             switch store.imageProperties.period {
-            case .lastYear:
-                twoDimentionalImage(store.lastYearData)
-            case .lastMonth:
-                twoDimentionalImage(store.lastMonthData)
-            case .lastWeek:
-                oneDimentionalImage(store.lastWeekData)
+            case .pastYear:
+                twoDimentionalImage(store.pastYearData)
+            case .pastFiveWeeks:
+                twoDimentionalImage(store.pastFiveWeeksData)
+            case .pastSevenDays:
+                oneDimentionalImage(store.pastSevenDaysData)
             }
         }
         .task {

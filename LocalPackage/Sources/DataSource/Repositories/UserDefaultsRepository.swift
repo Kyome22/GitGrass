@@ -44,7 +44,7 @@ public struct UserDefaultsRepository: Sendable {
     }
 
     public var period: GGPeriod {
-        get { GGPeriod(rawValue: userDefaultsClient.integer(.period)) ?? .lastYear }
+        get { GGPeriod(rawValue: userDefaultsClient.integer(.period)) ?? .pastYear }
         nonmutating set { userDefaultsClient.setInteger(newValue.rawValue, .period) }
     }
 

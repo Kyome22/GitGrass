@@ -14,7 +14,7 @@ struct StatusIconStoreTests {
             dayData: DayData.emptyYear,
             color: .greenGrass,
             style: .dot,
-            period: .lastWeek
+            period: .pastSevenDays
         )
         appState.withLock { $0.imageProperties.send(imageProperties) }
         #expect(await waitUntil { sut.imageProperties == imageProperties })
@@ -31,7 +31,7 @@ struct StatusIconStoreTests {
                 dayData: DayData.emptyYear,
                 color: .greenGrass,
                 style: .dot,
-                period: .lastWeek
+                period: .pastSevenDays
             ))
         }
         try? await Task.sleep(for: .milliseconds(50))
