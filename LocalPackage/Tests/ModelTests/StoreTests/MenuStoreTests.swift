@@ -7,7 +7,7 @@ import Testing
 
 struct MenuStoreTests {
     @MainActor @Test
-    func settingsLinkTapped() async {
+    func settingsButtonTapped() async {
         let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = MenuStore(.testDependencies(
             nsAppClient: testDependency(of: NSAppClient.self) {
@@ -16,8 +16,14 @@ struct MenuStoreTests {
                 }
             }
         ))
-        await sut.send(.settingsLinkTapped)
-        #expect(callStack.withLock(\.self) == ["activate: true"])
+        let openSettings = OpenSettingsActionWrapper {
+            callStack.withLock { $0.append("openSettings") }
+        }
+        await sut.send(.settingsButtonTapped(openSettings))
+        #expect(callStack.withLock(\.self) == [
+            "activate: true",
+            "openSettings",
+        ])
     }
 
     @MainActor @Test
