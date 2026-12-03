@@ -23,12 +23,12 @@ import DataSource
 extension GGPeriod: Localizable {
     var label: String {
         switch self {
-        case .lastYear:
-            String(localized: "lastYear", bundle: .module)
-        case .lastMonth:
-            String(localized: "lastMonth", bundle: .module)
-        case .lastWeek:
-            String(localized: "lastWeek", bundle: .module)
+        case .pastYear:
+            String(localized: "pastYear", bundle: .module)
+        case .pastFiveWeeks:
+            String(localized: "pastFiveWeeks", bundle: .module)
+        case .pastSevenDays:
+            String(localized: "pastSevenDays", bundle: .module)
         }
     }
 }

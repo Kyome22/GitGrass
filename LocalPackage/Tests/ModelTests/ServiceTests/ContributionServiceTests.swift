@@ -29,7 +29,7 @@ struct ContributionServiceTests {
             dayData: DayData.emptyYear,
             color: .greenGrass,
             style: .dot,
-            period: .lastWeek
+            period: .pastSevenDays
         ))
     }
 
@@ -85,11 +85,11 @@ struct ContributionServiceTests {
     @Test(arguments: [
         .init(
             input: nil,
-            expect: .init(dayData: DayData.emptyYear, color: .greenGrass, style: .dot, period: .lastMonth)
+            expect: .init(dayData: DayData.emptyYear, color: .greenGrass, style: .dot, period: .pastFiveWeeks)
         ),
         .init(
             input: DayData.mockYear,
-            expect: .init(dayData: DayData.mockYear, color: .greenGrass, style: .dot, period: .lastMonth)
+            expect: .init(dayData: DayData.mockYear, color: .greenGrass, style: .dot, period: .pastFiveWeeks)
         ),
     ] as [ImageInfoProperty])
     func updateImageInfo(_ property: ImageInfoProperty) {
@@ -137,7 +137,7 @@ struct ContributionServiceTests {
             username: "dummyUser",
             token: "dummyToken",
             statusCode: 200,
-            expectImageProperties: .init(dayData: [], color: .monochrome, style: .block, period: .lastYear),
+            expectImageProperties: .init(dayData: [], color: .monochrome, style: .block, period: .pastYear),
             expectError: nil
         ),
     ] as [ContributionsProperty])

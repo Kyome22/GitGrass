@@ -37,6 +37,6 @@ public struct ImageProperties: Sendable, Equatable {
         dayData: DayData.emptyYear,
         color: .monochrome,
         style: .block,
-        period: .lastYear
+        period: .pastYear
     )
 }

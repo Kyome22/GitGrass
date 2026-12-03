@@ -34,15 +34,15 @@ public final class StatusIconStore: Composable {
     public var imageProperties: ImageProperties
     public let action: (Action) async -> Void
 
-    public var lastYearData: [[DayData]] {
+    public var pastYearData: [[DayData]] {
         imageProperties.dayData
     }
 
-    public var lastMonthData: [[DayData]] {
+    public var pastFiveWeeksData: [[DayData]] {
         imageProperties.dayData.suffix(5).map(\.self)
     }
 
-    public var lastWeekData: [DayData] {
+    public var pastSevenDaysData: [DayData] {
         imageProperties.dayData.flatMap(\.self).suffix(7).map(\.self)
     }
 

@@ -69,7 +69,7 @@ struct GeneralSettingsStoreTests {
                 }
             }
         ))
-        await sut.send(.periodPickerSelected(.lastMonth))
+        await sut.send(.periodPickerSelected(.pastFiveWeeks))
         #expect(callStack.withLock(\.self) == ["setInteger: period-1"])
         #expect(appState.withLock(\.imageProperties.latestValue) == .default)
     }

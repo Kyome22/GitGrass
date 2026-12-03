@@ -19,7 +19,7 @@
 */
 
 public enum GGPeriod: Int, Sendable, CaseIterable {
-    case lastYear
-    case lastMonth
-    case lastWeek
+    case pastYear
+    case pastFiveWeeks
+    case pastSevenDays
 }
