@@ -1,4 +1,4 @@
-import os
+import AllocatedUnfairLock
 import ServiceManagement
 import Testing
 
@@ -8,17 +8,10 @@ import Testing
 struct GeneralSettingsStoreTests {
     @MainActor @Test
     func cyclePickerSelected() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = GeneralSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.cycleSubject, let value as GGCycle):
-                    callStack.withLock { $0.append("cycleSubject: \(value)") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.setInteger = { value, key in
                     callStack.withLock { $0.append("setInteger: \(key)-\(value)") }
@@ -26,25 +19,16 @@ struct GeneralSettingsStoreTests {
             }
         ))
         await sut.send(.cyclePickerSelected(.minutes10))
-        #expect(callStack.withLock(\.self) == [
-            "setInteger: cycle-10",
-            "cycleSubject: minutes5",
-        ])
+        #expect(callStack.withLock(\.self) == ["setInteger: cycle-10"])
+        #expect(appState.withLock(\.cycles.latestValue) == .minutes5)
     }
 
     @MainActor @Test
     func colorPickerSelected() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = GeneralSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, _ as ImageProperties):
-                    callStack.withLock { $0.append("imagePropertiesSubject") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.setInteger = { value, key in
                     callStack.withLock { $0.append("setInteger: \(key)-\(value)") }
@@ -52,25 +36,16 @@ struct GeneralSettingsStoreTests {
             }
         ))
         await sut.send(.colorPickerSelected(.greenGrass))
-        #expect(callStack.withLock(\.self) == [
-            "setInteger: color-1",
-            "imagePropertiesSubject",
-        ])
+        #expect(callStack.withLock(\.self) == ["setInteger: color-1"])
+        #expect(appState.withLock(\.imageProperties.latestValue) == .default)
     }
 
     @MainActor @Test
     func stylePickerSelected() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = GeneralSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, _ as ImageProperties):
-                    callStack.withLock { $0.append("imagePropertiesSubject") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.setInteger = { value, key in
                     callStack.withLock { $0.append("setInteger: \(key)-\(value)") }
@@ -78,25 +53,16 @@ struct GeneralSettingsStoreTests {
             }
         ))
         await sut.send(.stylePickerSelected(.dot))
-        #expect(callStack.withLock(\.self) == [
-            "setInteger: style-1",
-            "imagePropertiesSubject",
-        ])
+        #expect(callStack.withLock(\.self) == ["setInteger: style-1"])
+        #expect(appState.withLock(\.imageProperties.latestValue) == .default)
     }
 
     @MainActor @Test
     func periodPickerSelected() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let callStack = AllocatedUnfairLock(initialState: [String]())
         let sut = GeneralSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, _ as ImageProperties):
-                    callStack.withLock { $0.append("imagePropertiesSubject") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.setInteger = { value, key in
                     callStack.withLock { $0.append("setInteger: \(key)-\(value)") }
@@ -104,10 +70,8 @@ struct GeneralSettingsStoreTests {
             }
         ))
         await sut.send(.periodPickerSelected(.lastMonth))
-        #expect(callStack.withLock(\.self) == [
-            "setInteger: period-1",
-            "imagePropertiesSubject",
-        ])
+        #expect(callStack.withLock(\.self) == ["setInteger: period-1"])
+        #expect(appState.withLock(\.imageProperties.latestValue) == .default)
     }
 
     @MainActor @Test

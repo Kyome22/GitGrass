@@ -50,13 +50,12 @@ public struct UserDefaultsRepository: Sendable {
 
     public init(_ userDefaultsClient: UserDefaultsClient) {
         self.userDefaultsClient = userDefaultsClient
-
-#if DEBUG
         if ProcessInfo.needsResetUserDefaults {
             userDefaultsClient.removePersistentDomain(Bundle.main.bundleIdentifier!)
         }
-        showAllData()
-#endif
+        if ProcessInfo.needsShowAllData {
+            showAllData()
+        }
     }
 
     private func showAllData() {

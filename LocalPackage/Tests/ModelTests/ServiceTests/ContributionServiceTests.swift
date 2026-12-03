@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import Testing
 
 @testable import DataSource
@@ -7,8 +7,8 @@ import Testing
 
 struct ContributionServiceTests {
     @Test
-    func initializeSubject_set_userDefaults_values() {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
+    func initializeStreams_sends_userDefaults_values() {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ContributionService(.testDependencies(
             appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
@@ -23,9 +23,9 @@ struct ContributionServiceTests {
                 }
             }
         ))
-        sut.initializeSubject()
-        #expect(appState.withLock(\.cycleSubject.value) == .minutes15)
-        #expect(appState.withLock(\.imagePropertiesSubject.value) == .init(
+        sut.initializeStreams()
+        #expect(appState.withLock(\.cycles.latestValue) == .minutes15)
+        #expect(appState.withLock(\.imageProperties.latestValue) == .init(
             dayData: DayData.emptyYear,
             color: .greenGrass,
             style: .dot,
@@ -35,7 +35,7 @@ struct ContributionServiceTests {
 
     @Test
     func stopPolling() {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         appState.withLock {
             $0.pollingTask = Task {
                 try? await Task.sleep(for: .seconds(5))
@@ -50,7 +50,7 @@ struct ContributionServiceTests {
 
     @Test
     func startPolling() {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ContributionService(.testDependencies(
             appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
@@ -69,17 +69,9 @@ struct ContributionServiceTests {
 
     @Test
     func updateCycle() {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let cycle = OSAllocatedUnfairLock<GGCycle>(initialState: .minutes5)
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ContributionService(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.cycleSubject, let value as GGCycle):
-                    cycle.withLock { $0 = value }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.integer = { key in
                     key == "cycle" ? 15 : 0
@@ -87,7 +79,7 @@ struct ContributionServiceTests {
             }
         ))
         sut.updateCycle()
-        #expect(appState.withLock(\.cycleSubject.value) == .minutes15)
+        #expect(appState.withLock(\.cycles.latestValue) == .minutes15)
     }
 
     @Test(arguments: [
@@ -101,17 +93,9 @@ struct ContributionServiceTests {
         ),
     ] as [ImageInfoProperty])
     func updateImageInfo(_ property: ImageInfoProperty) {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let imageProperties = OSAllocatedUnfairLock<ImageProperties>(initialState: .default)
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ContributionService(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, let value as ImageProperties):
-                    imageProperties.withLock { $0 = value }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
                 $0.integer = { key in
                     switch key {
@@ -124,7 +108,7 @@ struct ContributionServiceTests {
             }
         ))
         sut.updateImageInfo(with: property.input)
-        #expect(imageProperties.withLock(\.self) == property.expect)
+        #expect(appState.withLock(\.imageProperties.latestValue) == property.expect)
     }
 
     @Test(arguments: [
@@ -158,20 +142,9 @@ struct ContributionServiceTests {
         ),
     ] as [ContributionsProperty])
     func fetchContributions(_ property: ContributionsProperty) async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let imageProperties = OSAllocatedUnfairLock<ImageProperties>(initialState: .default)
-        let error = OSAllocatedUnfairLock<GGError?>(initialState: nil)
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = ContributionService(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, let value as ImageProperties):
-                    imageProperties.withLock { $0 = value }
-                case (\AppState.errorSubject, let value as GGError):
-                    error.withLock { $0 = value }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {
                 $0.getString = { key in
                     switch key {
@@ -212,8 +185,8 @@ struct ContributionServiceTests {
             }
         ))
         await sut.fetchContributions()
-        #expect(imageProperties.withLock(\.self) == property.expectImageProperties)
-        #expect(error.withLock(\.self) == property.expectError)
+        #expect(appState.withLock(\.imageProperties.latestValue) == property.expectImageProperties)
+        #expect(appState.withLock(\.errors.latestValue) == property.expectError)
     }
 }
 

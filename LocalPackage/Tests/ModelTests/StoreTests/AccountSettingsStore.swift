@@ -1,5 +1,5 @@
+import AllocatedUnfairLock
 import Foundation
-import os
 import Testing
 
 @testable import DataSource
@@ -7,8 +7,8 @@ import Testing
 
 struct AccountSettingsStoreTests {
     @MainActor @Test
-    func task() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
+    func viewAppeared() async {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = AccountSettingsStore(.testDependencies(
             appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {
@@ -21,25 +21,17 @@ struct AccountSettingsStoreTests {
                 }
             }
         ))
-        await sut.send(.task(""))
+        await sut.send(.viewAppeared(""))
         #expect(sut.personalAccessToken == "dummy-token")
         #expect(sut.tokenIsAlreadyStored)
     }
 
     @MainActor @Test
     func usernameSubmitted() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
-        let username = OSAllocatedUnfairLock(initialState: "dummy1")
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let username = AllocatedUnfairLock(initialState: "dummy1")
         let sut = AccountSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, _ as ImageProperties):
-                    callStack.withLock { $0.append("imagePropertiesSubject") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {
                 $0.getString = { key in
                     if key == "personalAccessToken" {
@@ -88,22 +80,19 @@ struct AccountSettingsStoreTests {
         sut.username = "dummy2"
         await sut.send(.usernameSubmitted)
         #expect(username.withLock(\.self) == "dummy2")
-        #expect(callStack.withLock(\.self) == ["imagePropertiesSubject"])
+        #expect(appState.withLock(\.imageProperties.latestValue) == .init(
+            dayData: [],
+            color: .monochrome,
+            style: .block,
+            period: .lastYear
+        ))
     }
 
     @MainActor @Test
     func updateButtonTapped() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let callStack = OSAllocatedUnfairLock(initialState: [String]())
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let sut = AccountSettingsStore(.testDependencies(
-            appStateClient: .testDependency(appState, receive: .init(action: {
-                switch ($0, $1) {
-                case (\AppState.imagePropertiesSubject, _ as ImageProperties):
-                    callStack.withLock { $0.append("imagePropertiesSubject") }
-                default:
-                    break
-                }
-            })),
+            appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {
                 $0.getString = { key in
                     if key == "personalAccessToken" {
@@ -141,13 +130,18 @@ struct AccountSettingsStoreTests {
             }
         ))
         await sut.send(.updateButtonTapped)
-        #expect(callStack.withLock(\.self) == ["imagePropertiesSubject"])
+        #expect(appState.withLock(\.imageProperties.latestValue) == .init(
+            dayData: [],
+            color: .monochrome,
+            style: .block,
+            period: .lastYear
+        ))
     }
 
     @MainActor @Test
     func resetButtonTapped() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let personalAccessToken = OSAllocatedUnfairLock<String?>(initialState: "dummy-token")
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let personalAccessToken = AllocatedUnfairLock<String?>(initialState: "dummy-token")
         let sut = AccountSettingsStore(.testDependencies(
             appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {
@@ -172,8 +166,8 @@ struct AccountSettingsStoreTests {
 
     @MainActor @Test
     func saveButtonTapped() async {
-        let appState = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        let personalAccessToken = OSAllocatedUnfairLock<String?>(initialState: nil)
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let personalAccessToken = AllocatedUnfairLock<String?>(initialState: nil)
         let sut = AccountSettingsStore(.testDependencies(
             appStateClient: .testDependency(appState),
             keychainClient: testDependency(of: KeychainClient.self) {

@@ -18,58 +18,43 @@
  limitations under the License.
 */
 
-import Combine
-import os
+import AllocatedUnfairLock
 
 public struct AppStateClient: DependencyClient {
-    var getAppState: @Sendable () -> AppState
-    var setAppState: @Sendable (AppState) -> Void
-    var receive: SubjectReceiveAction
+    private let lock: AllocatedUnfairLock<AppState>
+
+    private init(lock: AllocatedUnfairLock<AppState>) {
+        self.lock = lock
+    }
 
     public func withLock<R: Sendable>(_ body: @Sendable (inout AppState) throws -> R) rethrows -> R {
-        var state = getAppState()
-        let result = try body(&state)
-        setAppState(state)
-        return result
+        try lock.withLock(body)
     }
 
-    public func send<S: Subject>(_ keyPath: KeyPath<AppState, S>, input: S.Output) {
-        let state = getAppState()
-        state[keyPath: keyPath].send(input)
-        receive(keyPath, input: input)
+    public func send<T: Sendable>(
+        _ keyPath: any WritableKeyPath<AppState, AsyncStreamBundle<T>> & Sendable,
+        _ value: T
+    ) {
+        lock.withLock { $0[keyPath: keyPath].send(value) }
     }
 
-    public static let liveValue: Self = {
-        let state = OSAllocatedUnfairLock<AppState>(initialState: .init())
-        return Self(
-            getAppState: { state.withLock(\.self) },
-            setAppState: { value in state.withLock { $0 = value } },
-            receive: .init(action: { _, _ in })
-        )
-    }()
-
-    public static let testValue = Self(
-        getAppState: { .init() },
-        setAppState: { _ in },
-        receive: .init(action: { _, _ in })
-    )
-
-    public static func testDependency(
-        _ appState: OSAllocatedUnfairLock<AppState>,
-        receive: SubjectReceiveAction? = nil
-    ) -> Self {
-        Self(
-            getAppState: { appState.withLock(\.self) },
-            setAppState: { value in appState.withLock { $0 = value } },
-            receive: receive ?? .init(action: { _, _ in })
-        )
-    }
-
-    public struct SubjectReceiveAction: Sendable {
-        let action: @Sendable (AnyKeyPath, Any) -> Void
-
-        func callAsFunction<S: Subject>(_ keyPath: KeyPath<AppState, S>, input: S.Output) {
-            action(keyPath, input)
+    public func send<T: Sendable>(
+        _ keyPath: any WritableKeyPath<AppState, AsyncStreamBundle<T>> & Sendable,
+        default defaultValue: @autoclosure @Sendable () -> T,
+        _ transform: @Sendable (inout T) -> Void
+    ) {
+        lock.withLock { appState in
+            var value = appState[keyPath: keyPath].latestValue ?? defaultValue()
+            transform(&value)
+            appState[keyPath: keyPath].send(value)
         }
+    }
+
+    public static let liveValue = Self(lock: .init(initialState: .init()))
+
+    public static let testValue = Self(lock: .init(initialState: .init()))
+
+    public static func testDependency(_ appState: AllocatedUnfairLock<AppState>) -> Self {
+        Self(lock: appState)
     }
 }

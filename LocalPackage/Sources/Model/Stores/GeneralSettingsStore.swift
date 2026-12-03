@@ -58,7 +58,7 @@ public final class GeneralSettingsStore: Composable {
 
     public func reduce(_ action: Action) async {
         switch action {
-        case let .task(screenName):
+        case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
 
         case let .cyclePickerSelected(cycle):
@@ -92,7 +92,7 @@ public final class GeneralSettingsStore: Composable {
     }
 
     public enum Action: Sendable {
-        case task(String)
+        case viewAppeared(String)
         case cyclePickerSelected(GGCycle)
         case colorPickerSelected(GGColor)
         case stylePickerSelected(GGStyle)
