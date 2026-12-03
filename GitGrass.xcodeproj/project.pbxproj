@@ -123,8 +123,6 @@
 				ja,
 			);
 			mainGroup = 1CB3188428F4845F00F6E9D2;
-			packageReferences = (
-			);
 			productRefGroup = 1CB3188E28F4845F00F6E9D2 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";

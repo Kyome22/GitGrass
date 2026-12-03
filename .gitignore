@@ -7,7 +7,6 @@ xcuserdata/
 *.xccheckout
 
 # Swift Package Manager
-Package.resolved
 .swiftpm/
 .build/
 
