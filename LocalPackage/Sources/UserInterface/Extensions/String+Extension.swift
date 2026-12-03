@@ -22,10 +22,7 @@ import Foundation
 
 extension String {
     var secured: String {
-        let n = max(0, count - 6)
-        return replacingOccurrences(
-            of: self.prefix(n).description,
-            with: String(repeating: "*", count: n)
-        )
+        let maskedCount = max(0, count - 6)
+        return String(repeating: "*", count: maskedCount) + suffix(6)
     }
 }
