@@ -47,8 +47,3 @@ struct SettingsView: View {
         .accessibilityIdentifier("settings")
     }
 }
-
-#Preview {
-    SettingsView()
-        .environment(\.appDependencies, .testDependencies())
-}

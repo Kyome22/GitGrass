@@ -98,7 +98,3 @@ struct GeneralSettingsView: View {
 }
 
 extension GeneralSettingsStore: ObservableObject {}
-
-#Preview {
-    GeneralSettingsView(store: .init(.testDependencies()))
-}

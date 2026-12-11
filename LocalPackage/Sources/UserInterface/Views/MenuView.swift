@@ -102,7 +102,3 @@ struct MenuView: View {
 }
 
 extension MenuStore: ObservableObject {}
-
-#Preview {
-    MenuView(store: .init(.testDependencies()))
-}

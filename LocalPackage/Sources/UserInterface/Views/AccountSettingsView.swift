@@ -105,7 +105,3 @@ struct AccountSettingsView: View {
 }
 
 extension AccountSettingsStore: ObservableObject {}
-
-#Preview {
-    AccountSettingsView(store: .init(.testDependencies()))
-}
