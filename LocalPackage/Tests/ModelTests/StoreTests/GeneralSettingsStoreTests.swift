@@ -7,6 +7,21 @@ import Testing
 
 struct GeneralSettingsStoreTests {
     @MainActor @Test
+    func viewAppeared_reloads_launch_at_login_changed_while_hidden() async {
+        let isEnabled = AllocatedUnfairLock(initialState: true)
+        let sut = GeneralSettingsStore(.testDependencies(
+            smAppServiceClient: testDependency(of: SMAppServiceClient.self) {
+                $0.status = { isEnabled.withLock(\.self) ? .enabled : .notRegistered }
+            }
+        ))
+        await sut.send(.viewAppeared("GeneralSettingsStoreTests"))
+        #expect(sut.launchAtLoginIsEnabled)
+        isEnabled.withLock { $0 = false }
+        await sut.send(.viewAppeared("GeneralSettingsStoreTests"))
+        #expect(!sut.launchAtLoginIsEnabled)
+    }
+
+    @MainActor @Test
     func cyclePickerSelected() async {
         let appState = AllocatedUnfairLock<AppState>(initialState: .init())
         let callStack = AllocatedUnfairLock(initialState: [String]())
