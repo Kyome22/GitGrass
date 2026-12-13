@@ -60,6 +60,7 @@ public final class GeneralSettingsStore: Composable {
         switch action {
         case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
+            launchAtLoginIsEnabled = launchAtLoginRepository.isEnabled
 
         case let .cyclePickerSelected(cycle):
             self.cycle = cycle
